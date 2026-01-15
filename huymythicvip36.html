@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HuyMythic Admin Panel</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .adminWrap{width:min(860px,100%)}
+    .topRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+
+    .backBtn{
+      width:auto;padding:10px 14px;margin-top:0;
+      background:#00ffcc;color:#001018;border-radius:14px;
+      font-weight:900;white-space:nowrap;border:none;cursor:pointer
+    }
+
+    .tabs{display:flex;gap:10px;margin:12px 0}
+    .tab{
+      width:auto;padding:10px 14px;margin:0;
+      border-radius:999px;border:1px solid rgba(0,255,255,.35);
+      background:rgba(0,255,255,.05);
+      color:#7ffcff;font-weight:900;cursor:pointer
+    }
+    .tab.active{
+      background:#00b7ff;color:#001018;border:none;
+      box-shadow:0 0 18px rgba(0,183,255,.25);
+    }
+
+    .panel{display:none}
+    .panel.show{display:block}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+
+    .small2{opacity:.7;font-size:12px}
+    .line{height:1px;background:rgba(0,255,255,.15);margin:14px 0}
+
+    .delBtn{
+      width:auto;padding:8px 12px;margin:0;border-radius:12px;
+      background:#ff3b3b;color:#fff;font-weight:900;border:none;cursor:pointer
+    }
+
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid rgba(0,255,255,.18);font-size:14px}
+    th{opacity:.85;text-align:left}
+
+    .tableBox{
+      margin-top:12px;border:1px solid rgba(0,255,255,.25);
+      border-radius:14px;overflow:hidden;background:rgba(0,255,255,.04)
+    }
+
+    .row{display:flex;gap:10px;margin-top:10px}
+    .row input{margin-top:0}
+    .row button{margin-top:0;width:auto;white-space:nowrap;padding:13px 16px}
+
+    /* input file nhìn gọn gàng hơn */
+    input[type="file"]{
+      width:100%;
+      padding:11px;
+      border-radius:14px;
+      border:1px solid rgba(0,255,255,.35);
+      background:#05060b;
+      color:#fff;
+    }
+
+    .fileHint{
+      margin-top:6px;
+      opacity:.7;
+      font-size:12px;
+    }
+
+    .previewRow{
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .previewImg{
+      width:80px;
+      height:80px;
+      border-radius:14px;
+      object-fit:cover;
+      border:1px solid rgba(255,200,0,.35);
+      box-shadow:0 0 14px rgba(255,200,0,.12);
+      background:#0a0f1a;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bgGlow"></div>
+
+  <div class="adminWrap">
+    <div class="vipBox neonBlue">
+
+      <div class="topRow">
+        <div>
+          <div class="vipName">👑 ADMIN PANEL</div>
+          <div class="small2">Quản lý KEY VIP + quản lý KHUNG APP (ảnh chọn từ máy)</div>
+        </div>
+        <button class="backBtn" onclick="goHome()">⬅️ Trang VIP</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabKey" onclick="openTab('keys')">🔑 KEY VIP</button>
+        <button class="tab" id="tabApp" onclick="openTab('apps')">📦 APP CARDS</button>
+      </div>
+      <div class="panel show" id="panelKeys">
+        <div class="keyHeader neonGold">
+          <span class="crown">🔑</span>
+          <span class="keyText">Tạo / Xóa KEY VIP (vĩnh viễn)</span>
+        </div>
+
+        <div class="row">
+          <input id="newKey" placeholder="Nhập key mới (VD: VIP-12345)" />
+          <button onclick="addKey()">➕ THÊM KEY</button>
+        </div>
+
+        <button style="margin-top:10px;" onclick="genKey()">🎲 TẠO KEY RANDOM</button>
+
+        <div class="msg" id="msgKey"></div>
+
+        <div class="tableBox">
+          <table>
+            <thead>
+              <tr>
+                <th>KEY</th>
+                <th>CREATED AT</th>
+                <th>XÓA</th>
+              </tr>
+            </thead>
+            <tbody id="keyList"></tbody>
+          </table>
+        </div>
+
+        <div class="smallTip">✅ Xóa key = trang chính nhập key đó sẽ không dùng được nữa.</div>
+      </div>
+      <div class="panel" id="panelApps">
+        <div class="keyHeader neonGold">
+          <span class="crown">⚡</span>
+          <span class="keyText">Tạo / Xóa khung App (VIP tự hiển thị)</span>
+        </div>
+
+        <div class="grid2">
+          <input id="appName" placeholder="Tên app (VD: Spotify Premium)" />
+          <div>
+            <input id="appIconFile" type="file" accept="image/*" />
+            <div class="fileHint">Chọn ảnh icon từ máy (tự resize 80x80)</div>
+          </div>
+          <input id="appDesc" placeholder="Mô tả ngắn" />
+          <input id="appLink" placeholder="Link tải/app (COPY)" />
+        </div>
+        <div class="previewRow">
+          <img id="previewImg" class="previewImg" src="https://via.placeholder.com/80" alt="preview">
+          <div class="small2">Preview icon (ảnh bạn chọn)</div>
+        </div>
+        <button onclick="addApp()">➕ THÊM APP</button>
+        <div class="msg" id="msgApp"></div>
+        <div class="tableBox">
+          <table>
+            <thead>
+              <tr>
+                <th>APP</th>
+                <th>CREATED AT</th>
+                <th>COPY</th>
+                <th>XÓA</th>
+              </tr>
+            </thead>
+            <tbody id="appListAdmin"></tbody>
+          </table>
+        </div>
+        <div class="smallTip">✅ Xóa app = VIP mất khung đó ngay.</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const LS_KEYS = "VIP_KEYS_DB";
+  const LS_APPS = "VIP_APPS_DB";
+
+function loadDB(name) {
+  try {
+    const raw = localStorage.getItem(name);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveDB(name, arr) {
+  localStorage.setItem(name, JSON.stringify(arr));
+}
+
+function esc(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function openTab(type) {
+  document.getElementById("tabKey").classList.remove("active");
+  document.getElementById("tabApp").classList.remove("active");
+  document.getElementById("panelKeys").classList.remove("show");
+  document.getElementById("panelApps").classList.remove("show");
+
+  if (type === "keys") {
+    document.getElementById("tabKey").classList.add("active");
+    document.getElementById("panelKeys").classList.add("show");
+  } else {
+    document.getElementById("tabApp").classList.add("active");
+    document.getElementById("panelApps").classList.add("show");
+  }
+}
+
+function goHome() {
+  window.location.href = "test1.html";
+}
+
+function showKey(type, text) {
+  document.getElementById("msgKey").innerHTML =
+    `<span class="${type === "ok" ? "ok" : "err"}">${text}</span>`;
+}
+
+function renderKeys() {
+  const list = document.getElementById("keyList");
+  const db = loadDB(LS_KEYS);
+  list.innerHTML = "";
+
+  if (db.length === 0) {
+    list.innerHTML = `<tr><td colspan="4" style="opacity:.7;">Chưa có key nào</td></tr>`;
+    return;
+  }
+
+  db.forEach((k) => {
+    list.innerHTML += `
+      <tr>
+        <td><b>${esc(k.key)}</b></td>
+        <td>${esc(k.created_at)}</td>
+        <td>
+          <button class="backBtn" style="padding:8px 12px;" onclick="copyKey(${k.id})">COPY</button>
+        </td>
+        <td>
+          <button class="delBtn" onclick="delKey(${k.id})">Xóa</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function addKey() {
+  const inp = document.getElementById("newKey");
+  const key = inp.value.trim();
+  if (!key) {
+    showKey("err", "Key không được trống!");
+    return;
+  }
+
+  const db = loadDB(LS_KEYS);
+  if (db.some((x) => x.key === key)) {
+    showKey("err", "Key này đã tồn tại!");
+    return;
+  }
+
+  db.unshift({
+    id: Date.now(),
+    key,
+    created_at: new Date().toLocaleString(),
+  });
+
+  saveDB(LS_KEYS, db);
+  inp.value = "";
+  showKey("ok", "✅ Đã thêm key!");
+  renderKeys();
+}
+
+function delKey(id) {
+  let db = loadDB(LS_KEYS);
+  db = db.filter((x) => x.id !== id);
+  saveDB(LS_KEYS, db);
+  showKey("ok", "✅ Đã xóa key!");
+  renderKeys();
+}
+
+function genKey() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const part = (n) =>
+    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  const key = "VIP-" + part(4) + "-" + part(4);
+  document.getElementById("newKey").value = key;
+  showKey("ok", "🎲 Đã tạo key random! Bấm THÊM KEY để lưu.");
+}
+
+async function copyKey(id) {
+  const db = loadDB(LS_KEYS);
+  const found = db.find((x) => x.id === id);
+  if (!found) return;
+
+  try {
+    await navigator.clipboard.writeText(found.key);
+    showKey("ok", "✅ Đã copy key: " + found.key);
+  } catch (e) {
+    showKey("err", "❌ Copy thất bại!");
+  }
+}
+
+function showApp(type, text) {
+  document.getElementById("msgApp").innerHTML =
+    `<span class="${type === "ok" ? "ok" : "err"}">${text}</span>`;
+}
+
+function renderApps() {
+  const list = document.getElementById("appListAdmin");
+  const db = loadDB(LS_APPS);
+  list.innerHTML = "";
+
+  if (db.length === 0) {
+    list.innerHTML = `<tr><td colspan="3" style="opacity:.7;">Chưa có app nào</td></tr>`;
+    return;
+  }
+
+  db.forEach((a) => {
+    list.innerHTML += `
+      <tr>
+        <td>
+          <b>${esc(a.name)}</b>
+          <div style="opacity:.7;font-size:12px;margin-top:4px;">${esc(a.link)}</div>
+        </td>
+        <td>${esc(a.created_at)}</td>
+        <td><button class="delBtn" onclick="delApp(${a.id})">Xóa</button></td>
+      </tr>
+    `;
+  });
+}
+
+const fileInput = document.getElementById("appIconFile");
+const previewImg = document.getElementById("previewImg");
+
+if (fileInput && previewImg) {
+  fileInput.addEventListener("change", () => {
+    const f = fileInput.files?.[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    previewImg.src = url;
+  });
+}
+
+async function addApp() {
+  const name = document.getElementById("appName").value.trim();
+  const desc = document.getElementById("appDesc").value.trim();
+  const link = document.getElementById("appLink").value.trim();
+
+  if (!name || !link) {
+    showApp("err", "Tên app + link là bắt buộc!");
+    return;
+  }
+
+  let iconData = "https://via.placeholder.com/80";
+
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    try {
+      iconData = await fileToIconBase64(fileInput.files[0], 80, 0.85);
+    } catch (e) {
+      showApp("err", "❌ Ảnh lỗi, thử ảnh khác!");
+      return;
+    }
+  }
+
+  const db = loadDB(LS_APPS);
+  db.unshift({
+    id: Date.now(),
+    name,
+    icon: iconData,
+    desc,
+    link,
+    created_at: new Date().toLocaleString(),
+  });
+
+  saveDB(LS_APPS, db);
+
+  document.getElementById("appName").value = "";
+  document.getElementById("appDesc").value = "";
+  document.getElementById("appLink").value = "";
+  if (fileInput) fileInput.value = "";
+  if (previewImg) previewImg.src = "https://via.placeholder.com/80";
+
+  showApp("ok", "✅ Đã thêm app!");
+  renderApps();
+}
+
+function delApp(id) {
+  let db = loadDB(LS_APPS);
+  db = db.filter((x) => x.id !== id);
+  saveDB(LS_APPS, db);
+  showApp("ok", "✅ Đã xóa app!");
+  renderApps();
+}
+
+async function fileToIconBase64(file, size = 80, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, size, size);
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const base64 = canvas.toDataURL("image/jpeg", quality);
+        resolve(base64);
+      };
+      img.onerror = () => reject(new Error("Image error"));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("Read error"));
+    reader.readAsDataURL(file);
+  });
+}
+
+renderKeys();
+renderApps();
+
+</script>
+</body>
+</html>

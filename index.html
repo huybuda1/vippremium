@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HuyMythic Premium</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="bgGlow"></div>
+  <div class="gateWrap" id="keyGate">
+    <div class="brand">
+      <div class="brandTitle">HuyMythic Premium</div>
+      <div class="brandSub">🔐 Access VIP System</div>
+    </div>
+    <div class="keyBox neonBlue">
+      <div class="keyHeader neonGold">
+        <span class="crown">👑</span>
+        <span class="keyText">Nhập Key Vip</span>
+      </div>
+      <input id="keyInput" type="password" placeholder="Nhập key..." />
+      <button id="btnCheck">XÁC NHẬN</button>
+      <div class="msg" id="keyMsg"></div>
+      <div class="helper">
+        Mới mua key? Vào server Discord:
+        <a id="discordLink" href="https://discord.gg/XEaC68tVnv" target="_blank" rel="noopener">Discord Support</a>
+      </div>
+    </div>
+    <div class="note">⚠️ Sai key 3 lần sẽ bị khoá 5 phút.</div>
+  </div>
+  <div class="vipWrap hidden" id="vipPage">
+    <div class="vipBox neonBlue">
+      <div class="vipTop">
+        <div>
+          <div class="vipName">👑 VIP APPS</div>
+          <div class="vipSub">Chỉ dành cho người có key hợp lệ</div>
+        </div>
+        <div class="vipRight">
+          <div class="badge" id="copyStatus">READY</div>
+          <button class="btnRed" id="btnLogout">Đăng xuất</button>
+        </div>
+      </div>
+      <div class="list" id="appList"></div>
+      <div class="smallTip">
+        ✅ Bấm COPY Rồi Dán Ra Tab Mới!
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
